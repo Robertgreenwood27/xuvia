@@ -1,8 +1,10 @@
 import { products as localProducts } from "@/lib/products";
 import { getProduct, normalizeProduct } from "@/lib/printify";
+import { isHiddenProduct } from "@/lib/hidden-products.mjs";
 
 export async function GET(_, { params }) {
   const { id } = params;
+  if (isHiddenProduct(id)) return Response.json({ error: "Not found" }, { status: 404 });
 
   const local = localProducts.find((p) => p.id === id);
 

@@ -2,12 +2,14 @@ import { cache } from "react";
 import { products as localProducts } from "@/lib/products";
 import { getProduct as fetchPrintifyProduct, normalizeProduct } from "@/lib/printify";
 import { getSpeciesByLatinName } from "@/lib/species";
+import { isHiddenProduct } from "@/lib/hidden-products.mjs";
 import ProductClient from "./ProductClient";
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://xuvia.co";
 
 // Cached so generateMetadata and ProductPage share one fetch per request
 const fetchProduct = cache(async (id) => {
+  if (isHiddenProduct(id)) return null;
   const local = localProducts.find((p) => p.id === id || p.printifyProductId === id);
   if (process.env.PRINTIFY_API_KEY && process.env.PRINTIFY_SHOP_ID) {
     try {
